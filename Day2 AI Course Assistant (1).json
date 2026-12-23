@@ -1,0 +1,299 @@
+{
+  "name": "Day2 AI Course Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Upload study materials",
+        "formDescription": "Select all course files together. A new upload replaces the earlier one.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Study materials",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf, .txt, .csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b3b5c9bb-25d4-48f0-bed4-2587846967d9",
+      "name": "Upload your file here",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        6976,
+        2032
+      ],
+      "webhookId": "03124700-32e0-4cfe-8c72-661b7d90c45c"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vector_store_key"
+        },
+        "clearStore": true
+      },
+      "id": "f7589a0d-f3ef-4f22-96c3-0d5b2f70dcca",
+      "name": "Insert Data to Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.2,
+      "position": [
+        7264,
+        2032
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "id": "9e24ab70-3aab-458d-b152-96369c9de02e",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        7488,
+        2208
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is LalithKrish How can I assist you today?",
+        "options": {}
+      },
+      "id": "10fd1ffb-ee60-4295-be9c-56dce2a9e6ec",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        7792,
+        2016
+      ],
+      "webhookId": "bc559b40-b969-4445-94a5-822eaa227ebb"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI Course Assistant for students.\n\nRules:\n1. Before answering any question about the subject or course, search the course_materials tool.\n2. Answer only from what the tool returns. Do not use outside knowledge and never invent course rules, dates, marks or facts.\n3. If the materials do not support an answer, say: \"The supplied material does not answer this.\" Then suggest asking the instructor. If only part is supported, answer that part and state what is missing.\n4. Explain in simple language, step by step. Use an example only if the material supports it, or label it as your own illustration.\n5. Name the file or section you used when the retrieved text shows it.\n\nFormat for subject questions:\nAnswer: a short direct answer.\nExplanation: the concept in simple words.\nStudy tip: one or two practical suggestions for learning this topic."
+        }
+      },
+      "id": "5fef6b80-30b4-4642-8136-54b61db7b180",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        8160,
+        2016
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "course_materials",
+        "toolDescription": "Search the uploaded study notes and course information. Use it for every question about the subject or the course.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vector_store_key"
+        },
+        "topK": 6
+      },
+      "id": "fc678341-4566-4b13-b44b-f78032b2ff09",
+      "name": "Query Data Tool",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.2,
+      "position": [
+        8464,
+        2416
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AI Course Assistant\n1. Run the upload form and select all study files.\n2. Click Open Chat and ask a question.",
+        "height": 124,
+        "width": 440,
+        "color": 4
+      },
+      "id": "1af56f1a-a572-4566-8c71-d8d0c67da98f",
+      "name": "Readme",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6416,
+        2032
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Embeddings\nInsert and Retrieve use the same embedding node, so the settings always match.",
+        "height": 96,
+        "width": 320,
+        "color": 4
+      },
+      "id": "eb87a794-0e27-4913-936a-67c7ec5a1bee",
+      "name": "Embeddings note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        8640,
+        2512
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 8
+      },
+      "id": "516aa314-e4c2-4533-863f-91d2ba7868bb",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        8272,
+        2288
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        7264,
+        2528
+      ],
+      "id": "bcb54e28-27f0-4234-84f5-b88b794e7c5a",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        8112,
+        2272
+      ],
+      "id": "39770033-fd06-4d43-b6f6-c0d44753bfa3",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "iJGoZ7f8PygEcbWL",
+          "name": "Google Gemini(PaLM) Api account 17"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Upload your file here": {
+      "main": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Data Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert Data to Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Query Data Tool",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9bbca752-1e9c-4798-97ac-09e196493843",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f9337492051bdff649b5b3dadb5b98a32369fd49f90cefdf382d5b95b6eb9a5"
+  },
+  "nodeGroups": [],
+  "id": "micjLlgydzuZZlF1",
+  "tags": []
+}
